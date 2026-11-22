@@ -1,5 +1,5 @@
 import { describe, expect, mock, test } from 'claude-code/testing';
-import { claudeVerdict, fakeSession, finishedTurn, loggedEvents, loggedLines, seedSubagent, FAKE_HOME } from './fake-engine.ts';
+import { claudeVerdict, fakeAgent, fakeSession, finishedTurn, loggedEvents, loggedLines, seedSubagent, FAKE_HOME } from './fake-engine.ts';
 
 const START = Date.UTC(2026, 9, 4, 10, 0);
 const HOME = { USERPROFILE: FAKE_HOME };
@@ -75,7 +75,7 @@ describe('subagents', () => {
     const clock = mock.clock(on, { now: START });
     mock.env(on, HOME);
     const session = fakeSession(on);
-    session.agents = [{ id: 'agent-1', description: 'review', type: 'general-purpose', status: 'running' }];
+    session.agents = [fakeAgent('agent-1')];
 
     await $.turn.complete(finishedTurn());
     await clock.settle();
@@ -89,7 +89,7 @@ describe('subagents', () => {
     const clock = mock.clock(on, { now: START });
     mock.env(on, HOME);
     const session = fakeSession(on);
-    session.agents = [{ id: 'agent-1', description: 'review', type: 'general-purpose', status: 'completed' }];
+    session.agents = [fakeAgent('agent-1', 'completed')];
 
     await $.turn.complete(finishedTurn());
     await clock.settle();
@@ -118,7 +118,7 @@ describe('subagent race guard', () => {
       await $.turn.complete(finishedTurn());
       await clock.settle();
       expect(session.claudeModels).toEqual(['haiku']);
-      session.agents = [{ id: 'worker', description: 'review', type: 'general-purpose', status: 'running' }];
+      session.agents = [fakeAgent('worker')];
       seedSubagent(session, 'worker', finished, START);
       answer();
       await clock.settle();
