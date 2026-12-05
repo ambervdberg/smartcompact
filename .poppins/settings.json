@@ -7,9 +7,6 @@
     "po",
     "retro"
   ],
-  "triggers": [
-    "start-lead"
-  ],
   "github": {
     "on": true,
     "repo": "ambervdberg/smartcompact"
