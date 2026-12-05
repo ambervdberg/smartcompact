@@ -1,5 +1,6 @@
 import type {
   AgentInfo,
+  AgentStatus,
   FsEntry,
   ModelCompleteRequest,
   ModelCompleteResult,
@@ -142,6 +143,24 @@ export function finishedTurn(turnId = 'turn-1') {
 /** A finished main turn whose answer ends with the compact tag. */
 export function taggedTurn(next: string, turnId = 'turn-1') {
   return { ...finishedTurn(turnId), answer: `The tests pass.\n<smartcompact>${next}</smartcompact>` };
+}
+
+/** A complete AgentInfo, so a fixture sets only what a test cares about: the id and the engine status. */
+export function fakeAgent(id: string, status: AgentStatus = 'running'): AgentInfo {
+  return {
+    id,
+    description: 'review',
+    type: 'general-purpose',
+    status,
+    kind: 'local_agent',
+    taskStatus: status === 'running' ? 'running' : 'pending',
+    label: 'review',
+    startTime: 0,
+    cwd: '/work',
+    tokenCount: 0,
+    tokenSamples: [],
+    hasRow: true,
+  };
 }
 
 /** Seeds the files Claude Code writes for a subagent. Returns the transcript path. */

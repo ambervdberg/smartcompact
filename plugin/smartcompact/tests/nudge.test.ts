@@ -1,7 +1,7 @@
 import { describe, expect, mock, test } from 'claude-code/testing';
 import { CompactNudge } from '../hooks/compact-nudge.ts';
 import { ContextFloor } from '../hooks/context-floor.ts';
-import { SUMMARY, fakeSession, finishedTurn, loggedLines, toolResult, withoutTime, FAKE_HOME } from './fake-engine.ts';
+import { SUMMARY, fakeAgent, fakeSession, finishedTurn, loggedLines, toolResult, withoutTime, FAKE_HOME } from './fake-engine.ts';
 import { notInThisMode, settleStub, stubEngine, stubLoggedLines } from './stub-engine.ts';
 
 const START = Date.UTC(2026, 9, 8, 22, 0);
@@ -87,9 +87,7 @@ describe('compact nudge', () => {
     const clock = mock.clock(on, { now: START });
     mock.env(on, HOME);
     const session = fakeSession(on);
-    session.agents = ['worker', 'reviewer'].map((id) => ({
-      id, description: 'review', type: 'general-purpose', status: 'running' as const,
-    }));
+    session.agents = ['worker', 'reviewer'].map((id) => fakeAgent(id));
 
     session.tokens = 59000;
     await $.session.append(toolResult());
@@ -122,7 +120,7 @@ describe('compact nudge', () => {
     mock.env(on, HOME);
     const session = fakeSession(on);
     session.tokens = 61000;
-    session.agents = [{ id: 'worker', description: 'review', type: 'general-purpose', status: 'running' }];
+    session.agents = [fakeAgent('worker')];
     session.noteDeny = 'policy says no';
 
     await $.session.append(toolResult());
@@ -144,7 +142,7 @@ describe('compact nudge', () => {
       mock.env(on, HOME);
       const session = fakeSession(on);
       session.tokens = 61000;
-      session.agents = [{ id: 'worker', description: 'review', type: 'general-purpose', status: 'running' }];
+      session.agents = [fakeAgent('worker')];
 
       await $.session.append(toolResult());
       if (reset === 'compaction') {
