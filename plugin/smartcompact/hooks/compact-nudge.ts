@@ -26,9 +26,8 @@ export function nudgeText(addedTokens: number, agents: string[] = []): string {
       `${agents.length} subagent(s) still run (${agents.join(', ')}). You may tag now if the tag names each of them and says what to do with its report, else let them finish first.`,
     ]),
     'Then end your answer with <smartcompact>the prompt to start the next piece with</smartcompact>.',
-    'Do this also when you would wait for the user, and put your question in the tag.',
-    'Leave the tag out when the user must confirm an action that is hard to undo,',
-    'such as a push, a delete or a publish.',
+    'Leave the tag out while a question about the work is open, one whose answer needs the current context, while a design, spec or plan is still being worked out with the user,',
+    'and when the user must confirm an action that is hard to undo, such as a push, a delete or a publish.',
   ].join(' ');
 }
 

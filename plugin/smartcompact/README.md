@@ -62,7 +62,7 @@ A line under the prompt box shows what the plugin is doing, for example `smartco
 
 ## When the session asks
 
-The plugin adds a block named `smartcompact` to the context of each conversation. Claude Code renders it with the first message and again after each compaction or `/clear`. It tells Claude to end its answer with `<smartcompact>the prompt for the next piece</smartcompact>` and stop, when a piece of work is done and the next piece of the same task can start right away without the details so far. Claude leaves the tag out when it waits for other sessions or agents, or when all work is done. It also leaves it out when it waits for the user, unless smartcompact asked it to compact. It never writes an empty tag. Subagents get the block too, so it ends with `Only the main session does this, never a subagent.`
+The plugin adds a block named `smartcompact` to the context of each conversation. Claude Code renders it with the first message and again after each compaction or `/clear`. It tells Claude to end its answer with `<smartcompact>the prompt for the next piece</smartcompact>` and stop, when a piece of work is done and the next piece of the same task can start right away without the details so far. Claude leaves the tag out when it waits for other sessions or agents, or when all work is done. It also leaves it out when it waits for you on a question whose answer needs the current context, also after a nudge. It never writes an empty tag. Subagents get the block too, so it ends with `Only the main session does this, never a subagent.`
 
 Only a tag at the very end of a main answer counts. Whitespace may follow it. A tag earlier in the text, a tag from a subagent and an empty or blank tag do nothing, and the turn goes to the judge. Else the first match below runs:
 
@@ -77,7 +77,7 @@ The text in the tag fills `{next}` in the continue prompt.
 
 Above the floor, a tool result of the main conversation can be followed by a hidden note:
 
-> smartcompact: this conversation grew 64k tokens since smartcompact started counting. Plan a compaction at the next good moment. Start no new subagents. Then end your answer with <smartcompact>the prompt to start the next piece with</smartcompact>. Do this also when you would wait for the user, and put your question in the tag. Leave the tag out when the user must confirm an action that is hard to undo, such as a push, a delete or a publish.
+> smartcompact: this conversation grew 64k tokens since smartcompact started counting. Plan a compaction at the next good moment. Start no new subagents. Then end your answer with <smartcompact>the prompt to start the next piece with</smartcompact>. Leave the tag out while a question about the work is open, one whose answer needs the current context, while a design, spec or plan is still being worked out with the user, and when the user must confirm an action that is hard to undo, such as a push, a delete or a publish.
 
 With running agents, it adds this after "Start no new subagents.":
 
@@ -86,14 +86,6 @@ With running agents, it adds this after "Start no new subagents.":
 The number is the tokens added since the floor started counting, in thousands. The first note comes with the first tool result above the floor, the next each time the conversation grows another half floor, at least 10k. The count starts over after a compaction, a `/clear` or a new session. There is no note for subagents and none while the floor waits for its first turn. A sent note logs `nudge-sent`, with the running ids when any. A refused note logs `nudge-error`.
 
 When a mode such as `claude -p` lacks a call the nudge needs, the nudge skips without an error status and logs one `nudge-skipped` with reason `not available in this mode`. It does not retry until a new session starts. Compaction and `/clear` do not turn it on again.
-
-After a nudge, a question for you goes into the tag, and the shipped continue prompt asks Claude to ask it again. To let Claude decide and go on without you, put a line like this in your own [continue prompt](#continue-prompt):
-
-```
-- If you were waiting on a choice from me, make the best decision and go on.
-```
-
-It can also ask Claude to write that choice to the [choices file](#choices-file). A yes or no on an action that is hard to undo stays a normal stop for you to answer.
 
 ## Options
 
@@ -116,6 +108,12 @@ The plugin sends a continue prompt after its own compaction and after a tag belo
 
 - `~/.claude/smartcompact/continue-prompt.md` when it exists. This is your own copy. An empty file turns the continue prompt off. A prompt that becomes empty when its compacted line is removed is also left unsent.
 - Else `continue-prompt.md` in the plugin folder, the shipped default.
+
+The shipped prompt asks Claude to ask an open question again. To let Claude decide and go on without you, put a line like this in your own file. A yes or no on an action that is hard to undo stays a normal stop for you to answer.
+
+```
+- If you were waiting on a choice from me, make the best decision and go on.
+```
 
 Run `/smartcompact-prompt` to copy the default to your own file. It prints the path and says when it just made the file. A file that exists stays as it is.
 
