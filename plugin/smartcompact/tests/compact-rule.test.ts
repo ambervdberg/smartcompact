@@ -5,7 +5,7 @@ const RULE = [
   'When you finish a piece of work and can start the next piece of the same task right away, and that piece no longer needs the details so far, end your answer with:',
   '<smartcompact>the prompt to start the next piece with</smartcompact>',
   'Then stop. The smartcompact plugin runs `/compact` and sends that prompt afterwards.',
-  'Leave the tag out when you wait for other sessions or agents, or when all work is done. Leave it out when you wait for the user too, unless smartcompact asked you to compact.',
+  'Leave the tag out when you wait for other sessions or agents, or when all work is done. Leave it out when you wait for the user on a question whose answer needs the current context, also after a smartcompact nudge.',
   'Never write an empty tag.',
   'Only the main session does this, never a subagent.',
 ].join('\n');
