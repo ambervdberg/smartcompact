@@ -1,6 +1,7 @@
 {
   "name": "smartcompact",
   "prefix": "smartcompact",
+  "owns": "The smartcompact Claude Code plugin that auto-compacts sessions",
   "roles": [
     "team-lead",
     "developer",
