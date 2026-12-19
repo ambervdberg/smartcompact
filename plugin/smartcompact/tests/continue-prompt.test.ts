@@ -3,6 +3,7 @@ import { OVERRIDE_PROMPT_FILE, fakeSession, finishedTurn, loggedEvents, FAKE_HOM
 
 const START = Date.UTC(2026, 9, 4, 10, 0);
 const HOME = { USERPROFILE: FAKE_HOME };
+const ENV_PROMPT_FILE = '/custom/prompt.md';
 const JUDGE_EVERY_TURN = { options: { minTokens: 0 } };
 const DEFAULT_AFTER_JUDGE = [
   'Context was compacted automatically.',
@@ -13,6 +14,76 @@ const DEFAULT_AFTER_JUDGE = [
 ].join('\n');
 
 describe('the continue prompt file', () => {
+  test('the env file wins over the override and default and fills {next}', JUDGE_EVERY_TURN, async ($, on) => {
+    const clock = mock.clock(on, { now: START });
+    mock.env(on, { ...HOME, SMARTCOMPACT_CONTINUE_PROMPT: ENV_PROMPT_FILE });
+    const session = fakeSession(on);
+    session.files.set(ENV_PROMPT_FILE, '  Go on.\r\n{next}\r\n');
+    session.files.set(OVERRIDE_PROMPT_FILE, 'Use the override.');
+
+    await $.turn.complete(finishedTurn());
+    await clock.settle();
+
+    expect(session.submitted).toEqual(['Go on.\nContinue where you left off. If the next step is clear, do it.']);
+    expect(loggedEvents(session).filter((event) => event === 'continue-prompt-env-missing')).toEqual([]);
+  });
+
+  test('an empty env var uses the override', JUDGE_EVERY_TURN, async ($, on) => {
+    const clock = mock.clock(on, { now: START });
+    mock.env(on, { ...HOME, SMARTCOMPACT_CONTINUE_PROMPT: '' });
+    const session = fakeSession(on);
+    session.files.set(OVERRIDE_PROMPT_FILE, 'Go on.');
+
+    await $.turn.complete(finishedTurn());
+    await clock.settle();
+
+    expect(session.submitted).toEqual(['Go on.']);
+    expect(loggedEvents(session).filter((event) => event === 'continue-prompt-env-missing')).toEqual([]);
+  });
+
+  test('a missing env file falls back to the override then default and logs once per read', JUDGE_EVERY_TURN, async ($, on) => {
+    const clock = mock.clock(on, { now: START });
+    mock.env(on, { ...HOME, SMARTCOMPACT_CONTINUE_PROMPT: ENV_PROMPT_FILE });
+    const session = fakeSession(on);
+    session.files.set(OVERRIDE_PROMPT_FILE, 'Go on.');
+
+    await $.turn.complete(finishedTurn());
+    await clock.settle();
+
+    expect(session.submitted).toEqual(['Go on.']);
+    expect(loggedEvents(session).filter((event) => event === 'continue-prompt-env-missing')).toEqual([
+      'continue-prompt-env-missing',
+    ]);
+
+    session.files.delete(OVERRIDE_PROMPT_FILE);
+    await $.turn.complete(finishedTurn('turn-2'));
+    await clock.settle();
+    await $.turn.complete(finishedTurn('turn-3'));
+    await clock.settle();
+
+    expect(session.submitted).toEqual(['Go on.', DEFAULT_AFTER_JUDGE]);
+    expect(loggedEvents(session).filter((event) => event === 'continue-prompt-env-missing')).toEqual([
+      'continue-prompt-env-missing',
+      'continue-prompt-env-missing',
+    ]);
+  });
+
+  for (const text of ['', '\r\n  \n']) {
+    test(`an empty env file turns the prompt off with ${JSON.stringify(text)}`, JUDGE_EVERY_TURN, async ($, on) => {
+      const clock = mock.clock(on, { now: START });
+      mock.env(on, { ...HOME, SMARTCOMPACT_CONTINUE_PROMPT: ENV_PROMPT_FILE });
+      const session = fakeSession(on);
+      session.files.set(ENV_PROMPT_FILE, text);
+      session.files.set(OVERRIDE_PROMPT_FILE, 'Go on.');
+
+      await $.turn.complete(finishedTurn());
+      await clock.settle();
+
+      expect(session.submitted).toEqual([]);
+      expect(loggedEvents(session)).toEqual(['judge-yes', 'compact-started', 'compact-typed']);
+    });
+  }
+
   test('without an override the shipped default goes out, with the fallback for {next}', JUDGE_EVERY_TURN, async ($, on) => {
     const clock = mock.clock(on, { now: START });
     mock.env(on, HOME);
