@@ -6,6 +6,7 @@ function engineWith(env: { logFile?: string; userProfile?: string; home?: string
   return {
     env: {
       logFile: async () => env.logFile,
+      continuePromptFile: async () => undefined,
       userProfile: async () => env.userProfile,
       home: async () => env.home,
     },

@@ -56,6 +56,7 @@ export function stubEngine(overrides: Partial<Engine>): { engine: Engine; record
     env: {
       configDir: async () => undefined,
       logFile: async () => LOG_FILE,
+      continuePromptFile: async () => undefined,
       userProfile: async () => undefined,
       home: async () => undefined,
     },

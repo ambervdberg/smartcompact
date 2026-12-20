@@ -106,8 +106,13 @@ A plugin loaded with `--plugin-dir` uses the key `smartcompact` instead of `smar
 
 The plugin sends a continue prompt after its own compaction and after a tag below the floor. It reads the text from a file each time, so an edit works at once:
 
-- `~/.claude/smartcompact/continue-prompt.md` when it exists. This is your own copy. An empty file turns the continue prompt off. A prompt that becomes empty when its compacted line is removed is also left unsent.
+- The file named by `SMARTCOMPACT_CONTINUE_PROMPT` when the variable is nonempty and the file exists.
+- Else `~/.claude/smartcompact/continue-prompt.md` when it exists. This is your own copy.
 - Else `continue-prompt.md` in the plugin folder, the shipped default.
+
+If `SMARTCOMPACT_CONTINUE_PROMPT` names a missing file, the plugin falls back and writes one `continue-prompt-env-missing` event line per read.
+
+For every source, Windows line endings become plain newlines and surrounding whitespace is trimmed. An empty file turns the continue prompt off. A prompt that becomes empty when its compacted line is removed is also left unsent.
 
 The shipped prompt asks Claude to ask an open question again. To let Claude decide and go on without you, put a line like this in your own file. A yes or no on an action that is hard to undo stays a normal stop for you to answer.
 

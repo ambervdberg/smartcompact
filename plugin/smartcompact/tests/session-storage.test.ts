@@ -23,6 +23,7 @@ function storageEngine(id: string, stored: Record<string, unknown> = {}, logFile
     env: {
       configDir: async () => undefined,
       logFile: async () => logFile,
+      continuePromptFile: async () => undefined,
       userProfile: async () => undefined,
       home: async () => FAKE_HOME,
     },
