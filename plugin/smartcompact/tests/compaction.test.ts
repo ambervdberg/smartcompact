@@ -3,6 +3,7 @@ import {
   SUMMARY,
   claudeVerdict,
   clearDraft,
+  fakeAgent,
   fakeSession,
   finishedTurn,
   loggedEvents,
@@ -239,7 +240,7 @@ describe('a new turn', () => {
     mock.env(on, HOME);
     const session = fakeSession(on);
     session.claudeReply = () => {
-      session.agents = [{ id: 'agent-2', description: 'tests', type: 'general-purpose', status: 'running' }];
+      session.agents = [fakeAgent('agent-2')];
 
       return claudeVerdict(true, 'done');
     };

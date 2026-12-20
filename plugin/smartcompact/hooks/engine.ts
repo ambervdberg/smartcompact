@@ -56,6 +56,7 @@ export type Engine = {
   env: {
     configDir: () => Promise<string | undefined>;
     logFile: () => Promise<string | undefined>;
+    continuePromptFile: () => Promise<string | undefined>;
     userProfile: () => Promise<string | undefined>;
     home: () => Promise<string | undefined>;
   };

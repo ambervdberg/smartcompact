@@ -1,10 +1,9 @@
 import { describe, expect, mock, test } from 'claude-code/testing';
-import { fakeSession, finishedTurn, loggedLines, seedSubagent, taggedTurn, FAKE_CONFIG_DIR, FAKE_HOME } from './fake-engine.ts';
+import { fakeAgent, fakeSession, finishedTurn, loggedLines, seedSubagent, taggedTurn, FAKE_CONFIG_DIR, FAKE_HOME } from './fake-engine.ts';
 
 const START = Date.UTC(2026, 9, 4, 10, 0);
 const HOME = { USERPROFILE: FAKE_HOME };
 const NO_FLOOR = { options: { minTokens: 0 } };
-const BUSY_AGENT = { id: 'worker', description: 'review', type: 'general-purpose', status: 'running' as const };
 
 describe('subagent files override a busy engine status', () => {
   for (const source of ['tag', 'judge'] as const) {
@@ -14,7 +13,7 @@ describe('subagent files override a busy engine status', () => {
         mock.env(on, HOME);
         const session = fakeSession(on);
         session.id = `finished-${status}-${source}`;
-        session.agents = [{ ...BUSY_AGENT, status }];
+        session.agents = [fakeAgent('worker', status)];
         seedSubagent(session, 'worker', true, START);
 
         await $.turn.complete(source === 'tag' ? taggedTurn('Write the docs.') : finishedTurn());
@@ -32,7 +31,7 @@ describe('subagent files override a busy engine status', () => {
         mock.env(on, HOME);
         const session = fakeSession(on);
         session.id = `quiet-${age}-${source}`;
-        session.agents = [BUSY_AGENT];
+        session.agents = [fakeAgent('worker')];
         seedSubagent(session, 'worker', false, START - age);
 
         await $.turn.complete(source === 'tag' ? taggedTurn('Write the docs.') : finishedTurn());
@@ -53,7 +52,7 @@ describe('subagent files override a busy engine status', () => {
     mock.env(on, { ...HOME, CLAUDE_CONFIG_DIR: FAKE_CONFIG_DIR });
     const session = fakeSession(on);
     session.id = 'custom-config-session';
-    session.agents = [BUSY_AGENT];
+    session.agents = [fakeAgent('worker')];
     seedSubagent(session, 'worker', false, START);
     session.files.set(`${FAKE_CONFIG_DIR}/projects/unrelated/file`, '');
     session.files.set(`${FAKE_CONFIG_DIR}/projects/any-project/custom-config-session/subagents/agent-worker.meta.json`, '{"finished":true}');
@@ -69,7 +68,7 @@ describe('subagent files override a busy engine status', () => {
     mock.env(on, { HOME: FAKE_HOME });
     const session = fakeSession(on);
     session.id = 'home-session';
-    session.agents = [BUSY_AGENT];
+    session.agents = [fakeAgent('worker')];
     seedSubagent(session, 'worker', true, START);
 
     await $.turn.complete(taggedTurn('Write the docs.'));
@@ -85,7 +84,7 @@ describe('subagent files override a busy engine status', () => {
       mock.env(on, HOME);
       const session = fakeSession(on);
       session.id = `untrusted-${problem}`;
-      session.agents = [BUSY_AGENT];
+      session.agents = [fakeAgent('worker')];
       const transcript = seedSubagent(session, 'worker', false, START);
       const meta = transcript.replace('.jsonl', '.meta.json');
 
@@ -107,7 +106,7 @@ describe('subagent files override a busy engine status', () => {
     mock.env(on, HOME);
     const session = fakeSession(on);
     session.id = 'stale-without-meta';
-    session.agents = [BUSY_AGENT];
+    session.agents = [fakeAgent('worker')];
     const transcript = seedSubagent(session, 'worker', false, START - 3600000);
     session.files.delete(transcript.replace('.jsonl', '.meta.json'));
 
@@ -122,7 +121,7 @@ describe('subagent files override a busy engine status', () => {
     mock.env(on, HOME);
     const session = fakeSession(on);
     session.id = 'late-files-session';
-    session.agents = [BUSY_AGENT];
+    session.agents = [fakeAgent('worker')];
 
     await $.turn.complete(taggedTurn('Write the docs.'));
     await clock.settle();
@@ -142,7 +141,7 @@ describe('subagent files override a busy engine status', () => {
     mock.env(on, HOME);
     const session = fakeSession(on);
     session.id = 'cached-miss-session';
-    session.agents = [BUSY_AGENT];
+    session.agents = [fakeAgent('worker')];
     session.files.set(`${FAKE_HOME}/.claude/projects/unrelated/file`, '');
 
     await $.turn.complete(taggedTurn('Write the docs.'));
@@ -168,7 +167,7 @@ describe('subagent files override a busy engine status', () => {
     mock.env(on, HOME);
     const session = fakeSession(on);
     session.id = 'throwing-list-session';
-    session.agents = [BUSY_AGENT];
+    session.agents = [fakeAgent('worker')];
 
     await $.turn.complete(taggedTurn('Write the docs.'));
     await clock.settle();
@@ -200,7 +199,7 @@ describe('subagent files override a busy engine status', () => {
       const clock = mock.clock(on, { now: START });
       mock.env(on, HOME);
       const session = fakeSession(on);
-      session.agents = [{ ...BUSY_AGENT, id }];
+      session.agents = [fakeAgent(id)];
 
       await $.turn.complete(taggedTurn(`Keep the report from ${named}`));
       await clock.settle();
@@ -221,7 +220,7 @@ describe('subagent files override a busy engine status', () => {
     mock.env(on, HOME);
     const session = fakeSession(on);
     session.id = 'teammate-session';
-    session.agents = [{ ...BUSY_AGENT, id: 'worker@team' }];
+    session.agents = [fakeAgent('worker@team')];
     seedSubagent(session, 'worker@team', true, START - 3600000);
 
     await $.turn.complete(taggedTurn('Write the docs.'));
@@ -238,7 +237,7 @@ describe('subagent files override a busy engine status', () => {
     mock.env(on, HOME);
     const session = fakeSession(on);
     session.id = 'cached-hit-session';
-    session.agents = [BUSY_AGENT];
+    session.agents = [fakeAgent('worker')];
     const transcript = seedSubagent(session, 'worker', false, START);
     const meta = transcript.replace('.jsonl', '.meta.json');
 

@@ -1,14 +1,12 @@
 {
   "name": "smartcompact",
   "prefix": "smartcompact",
+  "owns": "The smartcompact Claude Code plugin that auto-compacts sessions",
   "roles": [
     "team-lead",
     "developer",
     "po",
     "retro"
-  ],
-  "triggers": [
-    "start-lead"
   ],
   "github": {
     "on": true,

@@ -202,6 +202,7 @@ function engineOf($: EngineInterface): Engine {
     env: {
       configDir: () => $.env.get('CLAUDE_CONFIG_DIR'),
       logFile: () => $.env.get('SMARTCOMPACT_LOG'),
+      continuePromptFile: () => $.env.get('SMARTCOMPACT_CONTINUE_PROMPT'),
       userProfile: () => $.env.get('USERPROFILE'),
       home: () => $.env.get('HOME'),
     },

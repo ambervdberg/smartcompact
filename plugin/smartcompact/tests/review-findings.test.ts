@@ -11,7 +11,7 @@ import { TurnCounter } from '../hooks/turn-counter.ts';
 import { TurnJudging } from '../hooks/turn-judging.ts';
 import { runningSubagentIds } from '../hooks/running-subagents.ts';
 import { JUDGE_SYSTEM_PROMPT } from '../hooks/judge-prompt.ts';
-import { claudeVerdict, clearDraft, fakeSession, finishedTurn, taggedTurn, loggedLines, SUMMARY, OVERRIDE_PROMPT_FILE, FAKE_HOME } from './fake-engine.ts';
+import { claudeVerdict, clearDraft, fakeAgent, fakeSession, finishedTurn, taggedTurn, loggedLines, SUMMARY, OVERRIDE_PROMPT_FILE, FAKE_HOME } from './fake-engine.ts';
 import { notInThisMode, settleStub, stubEngine } from './stub-engine.ts';
 
 declare function setTimeout(callback: () => void, delay: number): unknown;
@@ -278,7 +278,7 @@ test('settleStub yields to a macrotask', async () => {
 });
 
 test('a cached folder miss uses its snapshot while the clock awaits', async () => {
-  const agent = { id: 'worker', description: 'review', type: 'general-purpose', status: 'running' as const };
+  const agent = fakeAgent('worker');
   const { engine: first } = stubEngine({ sessionId: async () => 'cache-first', agents: async () => [agent] });
   const { engine: second } = stubEngine({ sessionId: async () => 'cache-second', now: async () => -100000, agents: async () => [agent] });
   let scans = 0;

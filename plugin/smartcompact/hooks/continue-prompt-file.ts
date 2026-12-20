@@ -1,4 +1,5 @@
 import type { Engine } from './engine.ts';
+import { logEvent } from './event-log.ts';
 import { smartcompactFolder } from './log-paths.ts';
 
 const PROMPT_FILE_NAME = 'continue-prompt.md';
@@ -14,12 +15,23 @@ export async function overridePromptPath(engine: Engine): Promise<string> {
 }
 
 /**
- * The continue prompt: the user's override when it exists, else the shipped default.
+ * Reads the env file when set and present, else the user's override, else the shipped default.
+ * A missing env file logs one event per read before falling back.
  * Undefined when the text is empty, which turns the continue prompt off.
  */
 export async function readContinuePrompt(engine: Engine): Promise<string | undefined> {
-  const override = await overridePromptPath(engine);
-  const path = (await engine.fs.exists(override)) ? override : shippedPromptPath(engine);
+  let path = await engine.env.continuePromptFile();
+
+  if (path && !(await engine.fs.exists(path))) {
+    logEvent(engine, 'continue-prompt-env-missing', { path });
+    path = undefined;
+  }
+
+  if (!path) {
+    const override = await overridePromptPath(engine);
+    path = (await engine.fs.exists(override)) ? override : shippedPromptPath(engine);
+  }
+
   // An editor on Windows may save CRLF. The prompt goes out with plain newlines.
   const text = (await engine.fs.read(path)).replaceAll('\r\n', '\n').trim();
 

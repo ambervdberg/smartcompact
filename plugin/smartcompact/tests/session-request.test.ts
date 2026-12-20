@@ -2,6 +2,7 @@ import { describe, expect, mock, test } from 'claude-code/testing';
 import {
   OVERRIDE_PROMPT_FILE,
   clearDraft,
+  fakeAgent,
   fakeSession,
   finishedTurn,
   loggedEvents,
@@ -49,9 +50,7 @@ describe('a tag at the end of a main answer', () => {
     const clock = mock.clock(on, { now: START });
     mock.env(on, HOME);
     const session = fakeSession(on);
-    session.agents = ['agent-1', 'agent-2'].map((id) => ({
-      id, description: 'review', type: 'general-purpose', status: 'running' as const,
-    }));
+    session.agents = ['agent-1', 'agent-2'].map((id) => fakeAgent(id));
     const next = 'Use agent-1 to fix bugs and agent-2 to finish the docs when their reports arrive.';
 
     await $.turn.complete(taggedTurn(next));
@@ -291,9 +290,7 @@ describe('an ignored tag', () => {
       const clock = mock.clock(on, { now: START });
       mock.env(on, HOME);
       const session = fakeSession(on);
-      session.agents = ['agent-1', 'agent-2'].map((id) => ({
-        id, description: 'review', type: 'general-purpose', status: 'running' as const,
-      }));
+      session.agents = ['agent-1', 'agent-2'].map((id) => fakeAgent(id));
 
       await $.turn.complete(taggedTurn(next));
       await clock.settle();
@@ -316,9 +313,7 @@ describe('an ignored tag', () => {
     const clock = mock.clock(on, { now: START });
     mock.env(on, HOME);
     const session = fakeSession(on);
-    session.agents = ['worker', 'reviewer'].map((id) => ({
-      id, description: 'work', type: 'general-purpose', status: 'running' as const,
-    }));
+    session.agents = ['worker', 'reviewer'].map((id) => fakeAgent(id));
     session.noteDeny = 'policy says no';
 
     await $.turn.complete(taggedTurn('Write the docs.'));
