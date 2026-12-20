@@ -14,17 +14,24 @@ export async function overridePromptPath(engine: Engine): Promise<string> {
   return `${await smartcompactFolder(engine)}/${PROMPT_FILE_NAME}`;
 }
 
+/** The file named by SMARTCOMPACT_CONTINUE_PROMPT and whether it exists. Undefined when the variable is unset or empty. */
+export async function envPromptFile(engine: Engine): Promise<{ path: string; exists: boolean } | undefined> {
+  const path = await engine.env.continuePromptFile();
+
+  return path ? { path, exists: await engine.fs.exists(path) } : undefined;
+}
+
 /**
  * Reads the env file when set and present, else the user's override, else the shipped default.
  * A missing env file logs one event per read before falling back.
  * Undefined when the text is empty, which turns the continue prompt off.
  */
 export async function readContinuePrompt(engine: Engine): Promise<string | undefined> {
-  let path = await engine.env.continuePromptFile();
+  const envFile = await envPromptFile(engine);
+  let path = envFile?.exists ? envFile.path : undefined;
 
-  if (path && !(await engine.fs.exists(path))) {
-    logEvent(engine, 'continue-prompt-env-missing', { path });
-    path = undefined;
+  if (envFile && !envFile.exists) {
+    logEvent(engine, 'continue-prompt-env-missing', { path: envFile.path });
   }
 
   if (!path) {
