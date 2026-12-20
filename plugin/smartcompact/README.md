@@ -90,7 +90,7 @@ The plugin sends a continue prompt after its own compaction and after a tag belo
 2. `~/.claude/smartcompact/continue-prompt.md`, your own copy.
 3. `continue-prompt.md` in the plugin folder, the shipped default.
 
-An empty file turns the continue prompt off. Run `/smartcompact-prompt` to copy the default to your own copy in step 2. It leaves a file that exists as it is.
+An empty file turns the continue prompt off. Run `/smartcompact-prompt` to copy the default to your own copy in step 2. It leaves a file that exists as it is. When `SMARTCOMPACT_CONTINUE_PROMPT` is set, it names that file instead, and says so when the file is missing.
 
 The shipped prompt asks Claude to ask an open question again. To let Claude decide and go on without you, add a line like this to your own file. A yes or no on an action that is hard to undo stays a normal stop for you to answer.
 
